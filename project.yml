@@ -1,0 +1,64 @@
+name: ZERO_DEPLOY
+options:
+  bundleIdPrefix: com.zero
+  deploymentTarget:
+    iOS: "16.0"
+  xcodeVersion: "15.0"
+
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.6"
+    CURRENT_PROJECT_VERSION: "9"
+    IPHONEOS_DEPLOYMENT_TARGET: "16.0"
+    TARGETED_DEVICE_FAMILY: "1"
+    CODE_SIGNING_ALLOWED: "NO"
+    CODE_SIGNING_REQUIRED: "NO"
+    CODE_SIGN_IDENTITY: ""
+    DEVELOPMENT_TEAM: ""
+    ENABLE_BITCODE: "NO"
+    SWIFT_COMPILATION_MODE: singlefile
+    SWIFT_OPTIMIZATION_LEVEL: "-Onone"
+    GCC_OPTIMIZATION_LEVEL: "0"
+    DEBUG_INFORMATION_FORMAT: dwarf
+
+targets:
+  ZERO_DEPLOY:
+    type: application
+    platform: iOS
+    deploymentTarget: "16.0"
+    sources:
+      - path: ZERODeploy
+        excludes:
+          - "Resources/Info.plist"
+    info:
+      path: ZERODeploy/Resources/Info.plist
+      properties:
+        CFBundleDisplayName: "ZERO DEPLOY"
+        CFBundleShortVersionString: "1.6"
+        CFBundleVersion: "9"
+        LSRequiresIPhoneOS: true
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: false
+        CFBundleDocumentTypes:
+          - CFBundleTypeName: "ZIP Archive"
+            LSHandlerRank: "Alternate"
+            LSItemContentTypes:
+              - "public.zip-archive"
+              - "com.pkware.zip-archive"
+              - "public.archive"
+        UIStatusBarStyle: UIStatusBarStyleLightContent
+        UIUserInterfaceStyle: Dark
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.zero.deploy
+        PRODUCT_NAME: ZERO_DEPLOY
+        GENERATE_INFOPLIST_FILE: "NO"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        SWIFT_COMPILATION_MODE: singlefile
+        SWIFT_OPTIMIZATION_LEVEL: "-Onone"
+        GCC_OPTIMIZATION_LEVEL: "0"
+        DEBUG_INFORMATION_FORMAT: dwarf

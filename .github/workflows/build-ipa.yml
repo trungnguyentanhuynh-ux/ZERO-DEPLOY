@@ -1,0 +1,66 @@
+name: Build ZERO DEPLOY IPA
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-ios-ipa:
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Install XcodeGen (Fast)
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: 1
+          HOMEBREW_NO_INSTALL_CLEANUP: 1
+        run: |
+          if ! command -v xcodegen >/dev/null 2>&1; then
+            brew install xcodegen
+          fi
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Build unsigned ZERO_DEPLOY.app (ARM64 · Fast Parallel)
+        run: |
+          xcodebuild \
+            -project ZERO_DEPLOY.xcodeproj \
+            -scheme ZERO_DEPLOY \
+            -configuration Release \
+            -sdk iphoneos \
+            -arch arm64 \
+            -jobs "$(sysctl -n hw.ncpu)" \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            DEVELOPMENT_TEAM="" \
+            SWIFT_COMPILATION_MODE=singlefile \
+            SWIFT_OPTIMIZATION_LEVEL=-Onone \
+            GCC_OPTIMIZATION_LEVEL=0 \
+            DEBUG_INFORMATION_FORMAT=dwarf \
+            build
+
+      - name: Package ZERO_DEPLOY.ipa (Fast)
+        run: |
+          APP_PATH="build/Build/Products/Release-iphoneos/ZERO_DEPLOY.app"
+          if [ ! -d "$APP_PATH" ]; then
+            echo "Build output not found at $APP_PATH"
+            exit 1
+          fi
+          rm -rf Payload ZERO_DEPLOY.ipa
+          mkdir -p Payload
+          cp -R "$APP_PATH" Payload/
+          zip -qry ZERO_DEPLOY.ipa Payload
+          ls -lh ZERO_DEPLOY.ipa
+
+      - name: Upload ZERO_DEPLOY.ipa Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ZERO_APEX_DEPLOY_IPA
+          path: ZERO_DEPLOY.ipa
+          retention-days: 30
